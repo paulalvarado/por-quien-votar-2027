@@ -47,11 +47,18 @@ Ver [fichas/00-plantilla.md](fichas/00-plantilla.md):
 
 ### Fotos
 
-- Solo se publican **retratos oficiales y presentables**: posados, de frente, con buena luz y de una fuente institucional identificable. No se usan fotos de eventos, capturas de video, imágenes de prensa ni fotos que favorezcan o perjudiquen a alguien.
+- Se publican dos tipos de foto, siempre **presentables** (de frente, rostro visible, sin gestos que favorezcan o perjudiquen a nadie):
+  1. **Retratos oficiales** de una fuente institucional identificable (por ejemplo, la Asamblea Legislativa).
+  2. **Fotos con licencia libre** cuando no hay retrato oficial: Creative Commons que permita la reutilización (BY, BY-SA, BY-NC-SA en un sitio sin fines comerciales) o dominio público (CC0). No se usan fotos de medios de prensa ni de redes sociales: citar la fuente no da permiso para reutilizarlas.
 - Para que nadie salga en desventaja, todas tienen el mismo tratamiento: recorte 4:5 a medio cuerpo, centrado en el rostro, sin retoques ni filtros y sin metadatos.
-- Cada foto lleva el crédito y el enlace a su fuente. Si no hay un retrato que cumpla estas condiciones, se muestran las iniciales.
-- Fuente actual: retratos oficiales de la legislatura 2024-2027 publicados por la [Asamblea Legislativa](https://www.asamblea.gob.sv/asamblea/diputados) (8 fichas). Quedan pendientes Karina Sosa (PARLACEN), Mario Durán, Milagro Navas, Alejandro Nóchez y Simón Paz. Las fotos que se encontraron de ellos en Wikimedia Commons son de eventos (en podio o gesticulando) y no cumplen el criterio.
-- Si una candidatura pide retirar o cambiar su foto, se atiende por el formulario de opiniones.
+- Cada foto muestra el autor, el enlace a la fuente original y, si no es oficial, su licencia. Los recortes de fotos con licencia «CompartirIgual» (SA) se comparten con esa misma licencia. Si no hay una foto que cumpla estas condiciones, se muestran las iniciales.
+- Fuentes actuales:
+  - Retratos oficiales de la legislatura 2024-2027 publicados por la [Asamblea Legislativa](https://www.asamblea.gob.sv/asamblea/diputados) (8 fichas).
+  - Mario Durán: [Idea SV, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alcalde-sansalvador-duran.jpg), CC BY-SA 4.0.
+  - Milagro Navas: [Presidencia de El Salvador, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Milagro_Navas.jpg), CC0 1.0.
+  - Karina Sosa: [Sistema de la Integración Centroamericana, Flickr](https://www.flickr.com/photos/131442183@N04/52436005868), CC BY-NC-SA 2.0.
+- Pendientes: Alejandro Nóchez y Simón Paz. No se encontró ninguna foto suya con licencia libre; solo hay fotos de prensa o de redes sociales, que no se pueden reutilizar sin permiso.
+- Si una candidatura quiere enviar un retrato propio, o pide retirar o cambiar su foto, se atiende por el formulario de opiniones y se retira en cuanto se recibe la solicitud.
 
 ## 5. Datos personales y privacidad
 

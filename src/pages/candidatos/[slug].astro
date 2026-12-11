@@ -18,15 +18,19 @@ const rows = Object.entries(f.fieldsHtml).filter(([k]) => !skip.has(k));
       <div class="wrap head-grid">
         <figure>
           {photo ? (
-            <img src={photo.src} alt={`Retrato oficial de ${f.name}`} width="340" height="425" fetchpriority="high" />
+            <img src={photo.src} alt={`${photo.tipo === 'oficial' ? 'Retrato oficial' : 'Foto'} de ${f.name}`} width="340" height="425" fetchpriority="high" />
           ) : (
             <div class="avatar" aria-hidden="true">{initials(f.name)}</div>
           )}
           <figcaption>
             {photo ? (
-              <>Foto: <a href={photo.fuente} rel="noopener noreferrer">{photo.credito}</a> (retrato oficial, recortado)</>
+              photo.tipo === 'oficial' ? (
+                <>Foto: <a href={photo.fuente} rel="noopener noreferrer">{photo.credito}</a> (retrato oficial, recortado)</>
+              ) : (
+                <>Foto: <a href={photo.fuente} rel="noopener noreferrer">{photo.credito}</a>, licencia <a href={photo.licenciaUrl} rel="noopener noreferrer license">{photo.licencia}</a>. Recortada{/SA/.test(photo.licencia ?? '') ? '; el recorte se comparte con la misma licencia' : ''}.</>
+              )
             ) : (
-              'Foto pendiente: solo publicamos retratos oficiales y presentables.'
+              'Foto pendiente: solo publicamos retratos oficiales o fotos con licencia libre.'
             )}
           </figcaption>
         </figure>

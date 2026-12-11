@@ -43,7 +43,7 @@ const confLabel: Record<string, string> = {
       <span class="more" aria-hidden="true">Ficha completa →</span>
     </footer>
   )}
-  {photo && <p class="credit">Foto: {photo.credito}</p>}
+  {photo && <p class="credit">Foto: {photo.credito}{photo.licencia && ` · ${photo.licencia}`}</p>}
 </article>
 
 <style>
