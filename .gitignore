@@ -1,0 +1,17 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Variables de entorno y secretos (nunca se suben)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

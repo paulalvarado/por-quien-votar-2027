@@ -1,0 +1,40 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+}
+const { eyebrow, title } = Astro.props;
+---
+<div class="page-head">
+  <div class="wrap">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    <div class="intro"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .page-head {
+    border-block-end: var(--border);
+    background: var(--yellow);
+    padding-block: 2.5rem 2rem;
+    margin-block-end: 2.5rem;
+  }
+  .eyebrow {
+    color: var(--ink);
+  }
+  h1 {
+    margin: 0.5rem 0 0;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    max-inline-size: 70ch;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .intro :global(p:last-child) {
+    margin-block-end: 0;
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getFichas } from '../../lib/docs';
+import { initials } from '../../lib/site';
+import photos from '../../data/fotos.json';
+
+export function getStaticPaths() {
+  return getFichas().map((f) => ({ params: { slug: f.slug }, props: { f } }));
+}
+const { f } = Astro.props;
+const photo = (photos as Record<string, { src: string; credito: string }>)[f.slug];
+const skip = new Set(['Partido', 'Cargo al que aspira']);
+const rows = Object.entries(f.fieldsHtml).filter(([k]) => !skip.has(k));
+---
+<Base title={f.name} current="candidatos" description={`${f.name} (${f.party}): ${f.aspira}. Trayectoria, ideas, posturas y votaciones con fuentes.`}>
+  <article>
+    <header class="ficha-head">
+      <div class="wrap head-grid">
+        <figure>
+          {photo ? (
+            <img src={photo.src} alt={`Foto de ${f.name}`} width="400" height="500" fetchpriority="high" />
+          ) : (
+            <div class="avatar" aria-hidden="true">{initials(f.name)}</div>
+          )}
+          <figcaption>{photo ? `Foto: ${photo.credito}` : 'Foto pendiente: solo se publican fotos oficiales con permiso o licencia.'}</figcaption>
+        </figure>
+        <div>
+          <p class="eyebrow">Ficha de candidatura</p>
+          <h1>{f.name}</h1>
+          <p class="role"><span class="chip">{f.party}</span> {f.aspira}</p>
+          {rows.length > 0 && (
+            <dl>
+              {rows.map(([k, v]) => (
+                <div><dt>{k}</dt><dd set:html={v} /></div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="prose" set:html={f.bodyHtml} />
+      <aside class="note respuesta" aria-labelledby="respuesta">
+        <h2 id="respuesta">¿Falta o sobra algo?</h2>
+        <p>Si eres {f.name} o su equipo, o encontraste un dato incorrecto, usa el <a href="/opiniones/">formulario de opiniones</a> con el tema «Derecho de respuesta» o «Un dato que hay que corregir». Revisamos cada mensaje.</p>
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .ficha-head {
+    background: var(--yellow);
+    border-block-end: var(--border);
+    padding-block: 2.5rem;
+    margin-block-end: 2.5rem;
+  }
+  .head-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+  .head-grid > div {
+    flex: 999 1 30rem;
+    min-inline-size: 0;
+  }
+  figure {
+    flex: 0 1 15rem;
+    margin: 0;
+  }
+  img,
+  .avatar {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    border: var(--border);
+    box-shadow: 6px 6px 0 var(--blue);
+    background: var(--paper);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 4.5rem;
+  }
+  figcaption {
+    margin-block-start: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .eyebrow {
+    color: var(--ink);
+  }
+  h1 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(2.5rem, 7vw, 4.75rem);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .role {
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin: 0 0 1.25rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+  dl div {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 0.6rem 0.8rem;
+  }
+  dt {
+    font-weight: 900;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+  }
+  dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.9375rem;
+  }
+  .respuesta {
+    margin-block-start: 3rem;
+    max-inline-size: 75ch;
+  }
+  .respuesta h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+    text-transform: uppercase;
+  }
+</style>

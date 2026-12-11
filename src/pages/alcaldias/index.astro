@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { DEPARTMENTS } from '../../lib/site';
+import { alcaldiasFor, getDoc, renderMarkdown, splitTitle } from '../../lib/docs';
+
+const deps = DEPARTMENTS.filter((d) => d.slug !== 'exterior').map((d) => {
+  const data = alcaldiasFor(d.slug);
+  return { ...d, municipalities: data.municipalities };
+});
+const resumen = renderMarkdown(splitTitle(getDoc('alcaldias/00-resumen.md')).body, 'alcaldias/00-resumen.md', 1);
+---
+<Base title="Alcaldías" current="alcaldias" description="Candidaturas a los 44 concejos municipales de El Salvador, 2027.">
+  <PageHead eyebrow="Concejos municipales 2027" title="Alcaldías">
+    <p>44 municipios, cada uno con su concejo. Elige tu departamento y luego tu municipio.</p>
+  </PageHead>
+  <div class="wrap">
+    <div class="deps">
+      {deps.map((d) => (
+        <section class="dep" aria-labelledby={`d-${d.slug}`}>
+          <h2 id={`d-${d.slug}`}><a href={`/alcaldias/${d.slug}/`}>{d.name}</a></h2>
+          <ul>
+            {d.municipalities.map((m) => (
+              <li><a href={`/alcaldias/${d.slug}/#${m.id}`}>{m.name}</a> <span>({m.candidates.filter((c) => !c.placeholder).length})</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="hint">Entre paréntesis: candidaturas con nombre localizado hasta ahora.</p>
+    <section class="prose" aria-label="Resumen de la investigación" set:html={resumen} />
+  </div>
+</Base>
+
+<style>
+  .deps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+  }
+  .dep {
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem 1.1rem;
+  }
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.35rem;
+    text-transform: uppercase;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  ul {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+  }
+  li span {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    margin-block: 1rem 2rem;
+  }
+</style>

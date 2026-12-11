@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { renderFuentes } from '../lib/docs';
+const html = renderFuentes();
+---
+<Base title="Fuentes" description="Todas las fuentes citadas en el sitio, con su código y su estado de lectura.">
+  <PageHead eyebrow="Transparencia" title="Fuentes">
+    <p>Cada cita del sitio (F01, F02…) lleva aquí. «Leída» significa que revisamos el artículo completo; «solo resumen», que falta leerlo entero antes de darlo por bueno.</p>
+  </PageHead>
+  <div class="wrap prose fuentes" set:html={html} />
+</Base>
+
+<style>
+  .fuentes :global(strong[id]) {
+    scroll-margin-block-start: 1rem;
+  }
+  .fuentes :global(strong[id]:target) {
+    background: var(--yellow);
+    outline: 3px solid var(--ink);
+  }
+</style>

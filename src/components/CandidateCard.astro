@@ -1,0 +1,160 @@
+---
+import type { Candidate } from '../lib/docs';
+import { initials } from '../lib/site';
+import photos from '../data/fotos.json';
+
+interface Props {
+  c: Candidate;
+  headingLevel?: 'h3' | 'h4';
+}
+const { c, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const photo = c.fichaSlug ? (photos as Record<string, { src: string; credito: string }>)[c.fichaSlug] : undefined;
+const confLabel: Record<string, string> = {
+  A: 'Confianza A: dato oficial del TSE',
+  B: 'Confianza B: dos fuentes o el partido',
+  C: 'Confianza C: una sola fuente',
+  D: 'Confianza D: sin confirmar',
+};
+---
+<article class:list={['card', { 'is-placeholder': c.placeholder }]}>
+  {photo ? (
+    <img src={photo.src} alt={`Foto de ${c.name}`} width="400" height="400" loading="lazy" decoding="async" />
+  ) : (
+    <div class="avatar" aria-hidden="true">{c.placeholder ? '?' : initials(c.name)}</div>
+  )}
+  <header>
+    <p class="meta">
+      <span class="chip">{c.party}{c.position && ` · ${c.position}.º`}</span>
+      {c.confidence && <span class="conf" title={confLabel[c.confidence]}><span class="visually-hidden">{confLabel[c.confidence]}</span><span aria-hidden="true">Conf. {c.confidence}</span></span>}
+    </p>
+    <H>
+      {c.fichaSlug ? <a class="card-link" href={`/candidatos/${c.fichaSlug}/`}>{c.name}</a> : c.name}
+    </H>
+  </header>
+  {(c.notesHtml || c.sourcesHtml) && (
+    <div class="content">
+      {c.notesHtml && <p set:html={c.notesHtml} />}
+      {c.sourcesHtml && <p class="sources">Fuentes: <Fragment set:html={c.sourcesHtml} /></p>}
+    </div>
+  )}
+  {c.fichaSlug && (
+    <footer>
+      <span class="more" aria-hidden="true">Ficha completa →</span>
+    </footer>
+  )}
+  {photo && <p class="credit">Foto: {photo.credito}</p>}
+</article>
+
+<style>
+  .card {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .card:has(a.card-link:hover) {
+    translate: -2px -2px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .card:has(a.card-link:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+  }
+  .card a.card-link {
+    text-decoration: none;
+  }
+  .card a.card-link:focus-visible {
+    outline: none;
+  }
+  .card a.card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card:has(a.card-link) .content a {
+    position: relative;
+    z-index: 1;
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: top;
+    border-block-end: var(--border);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    background: var(--gray);
+    border-block-end: var(--border);
+    font-weight: 900;
+    font-size: clamp(2.5rem, 12cqi, 4rem);
+    letter-spacing: -0.02em;
+  }
+  .is-placeholder .avatar {
+    background: repeating-linear-gradient(45deg, var(--gray) 0 12px, var(--paper) 12px 24px);
+  }
+  header,
+  .content,
+  footer {
+    padding-inline: 1.1rem;
+  }
+  header {
+    padding-block-start: 1rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: 0.5rem;
+    margin: 0 0 0.65rem;
+  }
+  .conf {
+    font-weight: 700;
+    font-size: 0.8125rem;
+    border: 2px solid var(--ink);
+    padding: 0.1rem 0.45rem;
+  }
+  h3,
+  h4 {
+    margin: 0;
+    font-size: 1.45rem;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .content {
+    flex-grow: 1;
+    font-size: 0.9375rem;
+  }
+  .content p {
+    margin-block: 0.65rem 0;
+  }
+  .sources {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  footer {
+    padding-block: 0.75rem 1rem;
+  }
+  .more {
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+  }
+  .content:last-child {
+    padding-block-end: 1rem;
+  }
+  .credit {
+    margin: 0;
+    padding: 0 1.1rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>

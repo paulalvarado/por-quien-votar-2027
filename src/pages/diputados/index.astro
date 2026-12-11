@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { DEPARTMENTS } from '../../lib/site';
+import { diputadosFor, getDoc, renderMarkdown, splitTitle } from '../../lib/docs';
+
+const deps = DEPARTMENTS.map((d) => {
+  const data = diputadosFor(d.slug);
+  const named = data.lists.reduce((a, l) => a + l.candidates.filter((c) => !c.placeholder).length, 0);
+  return { ...d, seats: data.seats, named, parties: data.lists.filter((l) => l.candidates.length > 0).length };
+});
+const resumen = renderMarkdown(splitTitle(getDoc('diputados/00-resumen.md')).body, 'diputados/00-resumen.md', 1);
+---
+<Base title="Diputados" current="diputados" description="Candidaturas a la Asamblea Legislativa 2027 por circunscripción.">
+  <PageHead eyebrow="Asamblea Legislativa 2027" title="Diputados">
+    <p>60 escaños repartidos en 15 circunscripciones, con listas abiertas y reparto por cocientes (D'Hondt). Elige una circunscripción.</p>
+  </PageHead>
+  <div class="wrap">
+    <ul class="deps">
+      {deps.map((d) => (
+        <li>
+          <a href={`/diputados/${d.slug}/`}>
+            <span class="name">{d.name}</span>
+            <span>{d.seats} escaños · {d.named} nombres localizados</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <section class="prose" aria-label="Resumen de la investigación" set:html={resumen} />
+  </div>
+</Base>
+
+<style>
+  .deps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+  .deps a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  .deps a:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .name {
+    font-weight: 900;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+  }
+</style>

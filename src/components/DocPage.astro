@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { getDoc, renderMarkdown, splitTitle } from '../lib/docs';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  current?: string;
+  description?: string;
+  /** Rutas dentro de /docs que se muestran una tras otra. */
+  docs: { path: string; id?: string; showTitle?: boolean }[];
+}
+const { title, eyebrow, current, description, docs } = Astro.props;
+const parts = docs.map((d) => {
+  const { title: t, body } = splitTitle(getDoc(d.path));
+  // Con título visible (h2), los "##" del documento bajan a h3; sin él, quedan en h2.
+  return { id: d.id, title: d.showTitle ? t : '', html: renderMarkdown(body, d.path, d.showTitle ? 1 : 0) };
+});
+---
+<Base title={title} current={current} description={description}>
+  <PageHead eyebrow={eyebrow} title={title}>
+    <slot name="intro" />
+  </PageHead>
+  <div class="wrap">
+    <slot />
+    {parts.map((p) => (
+      <section class="prose part" id={p.id}>
+        {p.title && <h2 class="part-title">{p.title}</h2>}
+        <Fragment set:html={p.html} />
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .part + .part {
+    margin-block-start: 4rem;
+    border-block-start: var(--border);
+    padding-block-start: 1rem;
+  }
+  .part-title {
+    font-size: clamp(2rem, 4vw, 2.75rem) !important;
+    margin-block-start: 1rem !important;
+  }
+</style>

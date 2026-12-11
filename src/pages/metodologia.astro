@@ -1,0 +1,6 @@
+---
+import DocPage from '../components/DocPage.astro';
+---
+<DocPage title="Metodología" eyebrow="Cómo trabajamos" description="Niveles de confianza, jerarquía de fuentes, política de neutralidad, pendientes y discrepancias." docs={[{ path: '01-metodologia.md', showTitle: true }, { path: 'pendientes-y-discrepancias.md', id: 'pendientes', showTitle: true }, { path: '00-plan-por-etapas.md', id: 'plan-por-etapas', showTitle: true }]}>
+  <p slot="intro">Todo lo que publicamos sale de documentos abiertos en el <a href="https://github.com/paulalvarado/por-quien-votar-2027/tree/main/docs" rel="noopener noreferrer">repositorio del proyecto</a>. Aquí explicamos cómo se verifica cada dato y qué falta.</p>
+</DocPage>

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "por-quien-votar-2027",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "not_found_handling": "404-page"
+  },
+  // Sin registros de peticiones: el sitio no guarda datos de quien lo visita.
+  "observability": { "enabled": false },
+  // Envío de opiniones por correo (Cloudflare Email Service).
+  // Destinatario y remitente son secretos: OPINION_TO y OPINION_FROM.
+  "send_email": [{ "name": "EMAIL" }],
+  // Límite de envíos: 3 opiniones por minuto por visitante (contador en memoria de Cloudflare).
+  "ratelimits": [
+    {
+      "name": "OPINION_LIMITER",
+      "namespace_id": "2027",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+---
+import DocPage from '../components/DocPage.astro';
+---
+<DocPage title="Temas y votaciones" eyebrow="Qué está en juego" current="temas" description="Temas del país, posturas por partido y votaciones clave de la Asamblea 2024-2027." docs={[{ path: 'temas/temas-y-posturas.md', showTitle: true }, { path: 'temas/votaciones-clave.md', id: 'votaciones', showTitle: true }]}>
+  <p slot="intro">Los 20 temas que usamos para comparar posturas y las votaciones que marcaron la legislatura. El voto nominal de cada diputado está en verificación.</p>
+</DocPage>

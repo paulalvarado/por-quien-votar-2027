@@ -1,0 +1,81 @@
+---
+import DocPage from '../components/DocPage.astro';
+const options = ['Muy en desacuerdo', 'En desacuerdo', 'Neutral', 'De acuerdo', 'Muy de acuerdo'];
+---
+<DocPage title="Cuestionario" eyebrow="Próximamente" current="cuestionario" description="Cómo funcionará el cuestionario de afinidad ¿Por quién votar? 2027." docs={[{ path: 'cuestionario/diseno-cuestionario.md', showTitle: true }]}>
+  <p slot="intro">Abrirá cuando haya suficientes posturas verificadas. El cálculo se hará en tu navegador: tus respuestas no se envían ni se guardan.</p>
+  <form class="box demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">Vista previa</h2>
+    <fieldset>
+      <legend>El régimen de excepción debe mantenerse mientras exista riesgo de que regresen las pandillas.</legend>
+      <div class="scale">
+        {options.map((o, i) => (
+          <label>
+            <input type="radio" name="demo" value={i - 2} />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p class="hint">Esta pregunta es solo un ejemplo del formato. No calcula ni guarda nada.</p>
+  </form>
+</DocPage>
+
+<style>
+  .demo {
+    max-inline-size: 60rem;
+    margin-block-end: 3rem;
+  }
+  .demo h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    font-weight: 900;
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    line-height: 1.2;
+    margin-block-end: 1.25rem;
+    padding: 0;
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.5rem;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 3.25rem;
+    padding: 0.5rem 0.75rem;
+    border: var(--border);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  label:has(:checked) {
+    background: var(--ink);
+    color: var(--yellow);
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  input {
+    accent-color: var(--yellow);
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    margin: 0;
+  }
+  .hint {
+    margin-block: 1rem 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

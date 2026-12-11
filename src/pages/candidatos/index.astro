@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getFichas } from '../../lib/docs';
+import { BALLOT_DIPUTADOS, partyOrder } from '../../lib/site';
+
+const fichas = getFichas().sort(
+  (a, b) => partyOrder(a.party, BALLOT_DIPUTADOS) - partyOrder(b.party, BALLOT_DIPUTADOS) || a.name.localeCompare(b.name, 'es'),
+);
+---
+<Base title="Fichas" current="candidatos" description="Fichas detalladas de candidaturas: trayectoria, ideas declaradas, posturas y votaciones.">
+  <PageHead eyebrow="Investigación en curso" title="Fichas">
+    <p>{fichas.length} fichas publicadas, agrupadas por partido en el orden de la papeleta de diputados. La lista crece a medida que avanzamos; elegir a quién investigar primero no implica preferencia.</p>
+  </PageHead>
+  <div class="wrap">
+    <ul class="list">
+      {fichas.map((f) => (
+        <li>
+          <a href={`/candidatos/${f.slug}/`}>
+            <span class="chip">{f.party}</span>
+            <span class="name">{f.name}</span>
+            <span>{f.aspira}</span>
+            {f.confidence && <span class="conf">Confianza {f.confidence}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    block-size: 100%;
+    padding: 1.1rem;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+    background: var(--yellow);
+  }
+  .name {
+    font-weight: 900;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .conf {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    border: 2px solid var(--ink);
+    padding: 0 0.4rem;
+  }
+</style>

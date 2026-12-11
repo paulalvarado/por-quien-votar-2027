@@ -1,0 +1,251 @@
+---
+import Base from '../layouts/Base.astro';
+import { DEPARTMENTS, ELECTION_DATE } from '../lib/site';
+import { diputadosFor, getFichas } from '../lib/docs';
+
+const deps = DEPARTMENTS.map((d) => ({ ...d, seats: diputadosFor(d.slug).seats }));
+const totalSeats = deps.reduce((a, d) => a + d.seats, 0);
+const fichas = getFichas();
+const days = Math.max(0, Math.ceil((Date.parse(`${ELECTION_DATE}T06:00:00Z`) - Date.now()) / 86_400_000));
+---
+<Base current="inicio">
+  <section class="hero wrap" aria-labelledby="titulo">
+    <p class="eyebrow">Elecciones legislativas y municipales · 28 de febrero de 2027</p>
+    <h1 id="titulo">Vota sabiendo <mark>a quién eliges.</mark></h1>
+    <div class="hero-row">
+      <p class="lead">Cada candidatura a diputado y alcalde, con su historial, sus ideas, sus votos y la fuente de cada dato. Sin colores de partido: aquí se compara con hechos.</p>
+      <dl class="stats">
+        <div><dt>Diputados</dt><dd>{totalSeats}</dd></div>
+        <div class="hl"><dt>Alcaldías</dt><dd>44</dd></div>
+        <div><dt>Partidos</dt><dd>9</dd></div>
+      </dl>
+    </div>
+    <p class="days">Faltan <strong>{days}</strong> días, según la fecha de la última compilación.</p>
+  </section>
+
+  <section class="band" aria-labelledby="dep-titulo">
+    <div class="wrap">
+      <h2 id="dep-titulo" class="upper">Busca tu circunscripción</h2>
+      <p>Elige dónde votas para ver las candidaturas a diputados, en el orden de la papeleta. Con listas abiertas, el orden no garantiza el escaño.</p>
+      <ul class="deps">
+        {deps.map((d) => (
+          <li>
+            <a href={`/diputados/${d.slug}/`}>
+              <span class="dep-name">{d.name}</span>
+              <span class="dep-seats">{d.seats} {d.seats === 1 ? 'escaño' : 'escaños'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p><a class="btn" href="/alcaldias/">Ver las alcaldías de los 44 municipios</a></p>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="fichas-titulo">
+    <h2 id="fichas-titulo" class="upper">Fichas publicadas</h2>
+    <p>{fichas.length} fichas con trayectoria, ideas declaradas, posturas y votaciones. Se agregan más a medida que avanza la investigación.</p>
+    <ul class="fichas">
+      {fichas.map((f) => (
+        <li>
+          <a href={`/candidatos/${f.slug}/`}>
+            <span class="chip">{f.party}</span>
+            <span class="f-name">{f.name}</span>
+            <span class="f-role">{f.aspira}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="quiz" aria-labelledby="quiz-titulo">
+    <div class="wrap quiz-grid">
+      <div>
+        <p class="badge">Próximamente</p>
+        <h2 id="quiz-titulo" class="upper">¿Con quién coincides?</h2>
+        <p>20 afirmaciones sobre temas del país. Tus respuestas se comparan con las posturas documentadas de cada candidatura, en tu navegador: no se envían ni se guardan.</p>
+      </div>
+      <p><a class="btn" href="/cuestionario/">Cómo funcionará</a></p>
+    </div>
+  </section>
+
+  <section class="wrap block two" aria-labelledby="op-titulo">
+    <div>
+      <h2 id="op-titulo" class="upper">¿Ves un error?</h2>
+      <p>Escríbenos una corrección, una opinión o tu derecho de respuesta si eres candidato o candidata. Llega directo al equipo del sitio; no se publica.</p>
+    </div>
+    <p><a class="btn btn-blue" href="/opiniones/">Enviar opinión</a></p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 2.5rem 3.5rem;
+  }
+  h1 {
+    margin: 0.75rem 0 0;
+    font-size: clamp(3rem, 9vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  mark {
+    background: var(--yellow);
+    color: inherit;
+    padding-inline: 0.15em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-block-start: 2.5rem;
+    align-items: stretch;
+  }
+  .lead {
+    flex: 1 1 22rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .stats {
+    flex: 1 1 22rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border: var(--border);
+    box-shadow: var(--shadow);
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: 1rem;
+  }
+  .stats div + div {
+    border-inline-start: var(--border);
+  }
+  .stats .hl {
+    background: var(--yellow);
+  }
+  dt {
+    font-weight: 700;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+  }
+  dd {
+    margin: 0;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 5vw, 2.75rem);
+    line-height: 1.1;
+  }
+  .days {
+    margin-block: 1.5rem 0;
+    font-weight: 500;
+  }
+  .band {
+    background: var(--yellow);
+    border-block: var(--border);
+    padding-block: 3rem;
+  }
+  .band h2,
+  .block h2,
+  .quiz h2 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    margin: 0 0 0.75rem;
+  }
+  .deps {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.85rem;
+  }
+  .deps a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-block-size: 4.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--paper);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+  }
+  .deps a:hover {
+    background: var(--ink);
+    color: var(--yellow);
+  }
+  .dep-name {
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .dep-seats {
+    font-size: 0.875rem;
+  }
+  .block {
+    padding-block: 3.5rem;
+  }
+  .fichas {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+  }
+  .fichas a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    block-size: 100%;
+    padding: 1rem;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+  }
+  .fichas a:hover {
+    translate: -2px -2px;
+    box-shadow: 8px 8px 0 var(--ink);
+    color: var(--ink);
+  }
+  .f-name {
+    font-weight: 900;
+    font-size: 1.35rem;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .f-role {
+    font-size: 0.9375rem;
+  }
+  .quiz {
+    background: var(--blue);
+    color: var(--paper);
+    border-block: var(--border);
+    padding-block: 3rem;
+  }
+  .quiz-grid,
+  .two {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quiz-grid > div,
+  .two > div {
+    flex: 1 1 28rem;
+  }
+  .badge {
+    display: inline-block;
+    margin: 0 0 1rem;
+    background: var(--yellow);
+    color: var(--ink);
+    border: var(--border);
+    padding: 0.2rem 0.6rem;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+</style>

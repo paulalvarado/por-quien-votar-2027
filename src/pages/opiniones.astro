@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { OPINION_TOPICS } from '../lib/site';
+
+// Clave pública de Turnstile. Si no se define, se usa la clave de prueba oficial de Cloudflare.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+---
+<Base title="Opiniones" current="opiniones" description="Envía una opinión, una corrección o tu derecho de respuesta al equipo del sitio.">
+  <script slot="head" is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <PageHead eyebrow="Escríbenos" title="Opiniones">
+    <p>Una opinión sobre el sitio, un dato que hay que corregir o tu derecho de respuesta si eres candidato o candidata. El mensaje llega por correo al equipo del sitio: no se publica.</p>
+  </PageHead>
+
+  <div class="wrap layout">
+    <form class="box form" id="opinion-form" action="/api/opinion/" method="post" aria-labelledby="form-title" novalidate>
+      <h2 id="form-title">Tu mensaje</h2>
+
+      <div class="field">
+        <label for="tema">Sobre <span aria-hidden="true">*</span></label>
+        <select id="tema" name="tema" required>
+          {OPINION_TOPICS.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="alias">Alias <span class="opt">(opcional)</span></label>
+        <input id="alias" name="alias" type="text" maxlength="40" autocomplete="off" aria-describedby="alias-help" />
+        <p id="alias-help" class="help">No pongas tu nombre real si no quieres. No pedimos correo ni teléfono.</p>
+      </div>
+
+      <div class="field">
+        <label for="mensaje">Mensaje <span aria-hidden="true">*</span></label>
+        <textarea id="mensaje" name="mensaje" rows="7" required minlength="10" maxlength="2000" aria-describedby="mensaje-help mensaje-error"></textarea>
+        <p id="mensaje-help" class="help">Entre 10 y 2000 caracteres. Si corriges un dato, incluye el enlace a la fuente.</p>
+        <p id="mensaje-error" class="error" hidden>Escribe al menos 10 caracteres.</p>
+      </div>
+
+      <!-- Campo trampa para bots: oculto a personas y a lectores de pantalla. -->
+      <div class="hp" aria-hidden="true">
+        <label for="sitio_web">No llenes este campo</label>
+        <input id="sitio_web" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="captcha">
+        <div class="cf-turnstile" data-sitekey={siteKey} data-action="opinion" data-language="es" data-theme="light" data-size="flexible"></div>
+        <noscript><p class="error">La verificación anti-bots necesita JavaScript. Actívalo para enviar tu mensaje.</p></noscript>
+      </div>
+
+      <button class="btn" type="submit">Enviar mensaje</button>
+      <p class="status" role="status" aria-live="polite" id="form-status"></p>
+    </form>
+
+    <aside class="info" aria-labelledby="info-title">
+      <h2 id="info-title">Qué pasa con tu mensaje</h2>
+      <ul>
+        <li>Llega por correo al equipo del sitio. No se publica.</li>
+        <li>Solo se envía lo que escribes: tema, alias opcional y mensaje. Sin IP, sin correo, sin cookies.</li>
+        <li>Un captcha de Cloudflare Turnstile filtra bots. Es lo único externo que carga el sitio, y solo en esta página.</li>
+        <li>Hay un límite de envíos por minuto para evitar abusos.</li>
+        <li>Si pides una corrección y tiene fuente, actualizamos la ficha y lo anotamos en la metodología.</li>
+      </ul>
+      <p><a href="/privacidad/">Política de privacidad</a></p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/opinion-form';
+</script>
+
+<style>
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    align-items: flex-start;
+  }
+  .form {
+    flex: 999 1 30rem;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .info {
+    flex: 1 1 18rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  label {
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+  }
+  .opt {
+    font-weight: 500;
+    text-transform: none;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-block-size: 3rem;
+    padding: 0.65rem 0.75rem;
+    border: var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 0;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:user-invalid,
+  textarea:user-invalid,
+  textarea[aria-invalid='true'] {
+    border-color: #b00020;
+    box-shadow: 4px 4px 0 #b00020;
+  }
+  .help {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .error {
+    margin: 0;
+    font-weight: 700;
+    color: #b00020;
+  }
+  .hp {
+    position: absolute;
+    inset-inline-start: -10000px;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+  .captcha {
+    min-block-size: 4.25rem;
+  }
+  .btn {
+    align-self: flex-start;
+  }
+  .status {
+    margin: 0;
+    font-weight: 700;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status[data-kind='ok'] {
+    background: var(--yellow-soft);
+    border: 2px solid var(--ink);
+    padding: 0.75rem 1rem;
+  }
+  .status[data-kind='error'] {
+    color: #b00020;
+  }
+  .info ul {
+    padding-inline-start: 1.1rem;
+  }
+  .info li + li {
+    margin-block-start: 0.5rem;
+  }
+</style>

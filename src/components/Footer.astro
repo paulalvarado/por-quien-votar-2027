@@ -1,0 +1,73 @@
+---
+import { REPO_URL, formatDateEs } from '../lib/site';
+const built = formatDateEs(new Date());
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="brand">¿Por quién votar? 2027</p>
+      <p>Sitio informativo independiente, sin afiliación partidaria. No usa cookies, no tiene analítica y no guarda datos de quien lo visita.</p>
+    </div>
+    <div>
+      <p class="head">Cómo leer los datos</p>
+      <p>Confianza: <strong>A</strong> oficial (TSE) · <strong>B</strong> dos fuentes o el partido · <strong>C</strong> una sola fuente · <strong>D</strong> sin confirmar.</p>
+    </div>
+    <nav aria-label="Pie de página">
+      <p class="head">Más</p>
+      <ul>
+        <li><a href="/marco-electoral/">Marco electoral</a></li>
+        <li><a href="/metodologia/">Metodología</a></li>
+        <li><a href="/fuentes/">Fuentes</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/opiniones/">Correcciones y derecho de respuesta</a></li>
+        <li><a href={REPO_URL} rel="noopener noreferrer">Código abierto en GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="wrap built">Última compilación: {built}.</p>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--paper);
+    margin-block-start: 4rem;
+    padding-block: 2.5rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem;
+  }
+  .brand {
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--yellow);
+    font-size: 1.1rem;
+    margin-block-start: 0;
+  }
+  .head {
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-block-start: 0;
+  }
+  a {
+    color: var(--paper);
+  }
+  a:hover {
+    color: var(--yellow);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .built {
+    margin-block: 2rem 0;
+    color: #cfcfcf;
+    font-size: 0.875rem;
+  }
+</style>

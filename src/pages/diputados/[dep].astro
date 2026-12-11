@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CandidateCard from '../../components/CandidateCard.astro';
+import { DEPARTMENTS } from '../../lib/site';
+import { diputadosFor, slugify } from '../../lib/docs';
+
+export function getStaticPaths() {
+  return DEPARTMENTS.map((d) => ({ params: { dep: d.slug }, props: { name: d.name } }));
+}
+const { dep } = Astro.params;
+const { name } = Astro.props;
+const data = diputadosFor(dep);
+const withCandidates = data.lists.filter((l) => l.candidates.length > 0);
+const others = data.lists.filter((l) => l.candidates.length === 0);
+const hasAlcaldias = dep !== 'exterior';
+---
+<Base title={`Diputados por ${name}`} current="diputados" description={`Candidaturas a diputado por ${name}, elecciones del 28 de febrero de 2027.`}>
+  <PageHead eyebrow="Diputados · 2027" title={name}>
+    <p>{data.seats} escaños. Partidos en el orden de la papeleta; dentro de cada partido, el orden de su lista o de sus internas.</p>
+  </PageHead>
+  <div class="wrap">
+    <nav class="toc" aria-label="Partidos en esta circunscripción">
+      <ul>
+        {data.lists.map((l) => <li><a href={`#${slugify(l.party)}`}>{l.party}</a></li>)}
+        {hasAlcaldias && <li><a href={`/alcaldias/${dep}/`}>Alcaldías de {name} →</a></li>}
+      </ul>
+    </nav>
+    {data.introHtml && <div class="prose intro" set:html={data.introHtml} />}
+
+    {withCandidates.map((l) => (
+      <section class="party" aria-labelledby={slugify(l.party)}>
+        <div class="party-head">
+          <h2 id={slugify(l.party)}>{l.party}</h2>
+          {l.confidence && <span class="conf">Confianza {l.confidence}</span>}
+          {l.status && <span class="status">{l.status}</span>}
+        </div>
+        {l.notesHtml.map((h) => <div class="prose notes" set:html={h} />)}
+        <div class="grid">
+          {l.candidates.map((c) => <CandidateCard c={c} />)}
+        </div>
+      </section>
+    ))}
+
+    {others.length > 0 && (
+      <section class="party" aria-labelledby="sin-datos">
+        <h2 id="sin-datos">Otros partidos</h2>
+        {others.map((l) => (
+          <div class="empty">
+            <h3 id={slugify(l.party)}>{l.party}{l.status && <span class="status"> · {l.status}</span>}</h3>
+            {l.notesHtml.map((h) => <div class="prose" set:html={h} />)}
+          </div>
+        ))}
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.75rem;
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .toc a:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .intro {
+    margin-block-end: 2rem;
+  }
+  .party {
+    margin-block: 3rem;
+  }
+  .party-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    border-block-end: var(--border);
+    padding-block-end: 0.5rem;
+    margin-block-end: 1.25rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    text-transform: uppercase;
+  }
+  .conf {
+    font-weight: 900;
+    border: 2px solid var(--ink);
+    padding: 0.1rem 0.5rem;
+  }
+  .status {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .notes {
+    margin-block-end: 1rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem;
+  }
+  .empty {
+    border: 2px dashed var(--ink);
+    padding: 1rem 1.25rem;
+    margin-block: 1rem;
+  }
+  .empty h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+  }
+</style>

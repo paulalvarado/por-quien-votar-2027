@@ -1,0 +1,113 @@
+---
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const links = [
+  { key: 'diputados', href: '/diputados/', label: 'Diputados' },
+  { key: 'alcaldias', href: '/alcaldias/', label: 'Alcaldías' },
+  { key: 'candidatos', href: '/candidatos/', label: 'Fichas' },
+  { key: 'partidos', href: '/partidos/', label: 'Partidos' },
+  { key: 'temas', href: '/temas/', label: 'Temas' },
+  { key: 'cuestionario', href: '/cuestionario/', label: 'Cuestionario' },
+  { key: 'opiniones', href: '/opiniones/', label: 'Opiniones' },
+];
+---
+<div class="ticker" role="note" aria-label="Estado del sitio">
+  <p class="wrap">
+    <strong>Sitio en construcción.</strong>
+    <span>La investigación sigue en curso y la lista oficial del TSE aún no está conciliada. Cada dato lleva su fuente y su nivel de confianza.</span>
+    <a href="/metodologia/">Cómo trabajamos</a>
+  </p>
+</div>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="/" aria-current={current === 'inicio' ? 'page' : undefined}>¿Por quién votar? <span>2027</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .ticker {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.9375rem;
+  }
+  .ticker p {
+    margin: 0;
+    padding-block: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+  }
+  .ticker strong {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-weight: 900;
+  }
+  .ticker a {
+    color: var(--yellow);
+    font-weight: 700;
+  }
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+  .logo {
+    font-weight: 900;
+    font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--yellow);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 0.35rem 0.75rem;
+  }
+  .logo:hover {
+    color: var(--ink);
+  }
+  .logo span {
+    color: var(--blue);
+  }
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.85rem;
+    border: var(--border);
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--paper);
+  }
+  nav a:hover {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  nav a[aria-current='page'] {
+    background: var(--ink);
+    color: var(--yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+</style>

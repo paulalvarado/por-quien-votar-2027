@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { REPO_URL } from '../lib/site';
+---
+<Base title="Privacidad" description="Qué datos recoge el sitio: ninguno sobre quien lo visita.">
+  <PageHead eyebrow="Tus datos" title="Privacidad">
+    <p>Este sitio no recoge información de quien lo visita. Así lo comprobamos y así puedes comprobarlo tú.</p>
+  </PageHead>
+  <div class="wrap prose">
+    <h2>Qué no hacemos</h2>
+    <ul>
+      <li>No usamos cookies ni almacenamiento local.</li>
+      <li>No tenemos analítica, píxeles de seguimiento ni botones de redes sociales con código de terceros.</li>
+      <li>No tenemos cuentas de usuario ni base de datos de visitantes.</li>
+      <li>Las letras se sirven desde el propio sitio, no desde Google Fonts, para que tu navegador no contacte a terceros al cargar las páginas.</li>
+      <li>No guardamos registros de visitas en el servidor.</li>
+    </ul>
+    <h2>El formulario de opiniones</h2>
+    <p>Cuando envías una opinión, el texto que escribes, el tema y el alias opcional se mandan por correo electrónico al equipo del sitio. No pedimos tu correo, nombre real ni teléfono, y el mensaje no incluye tu dirección IP. No se publica en el sitio.</p>
+    <p>Para frenar a los bots, esa página carga <a href="https://www.cloudflare.com/products/turnstile/" rel="noopener noreferrer">Cloudflare Turnstile</a>, un captcha que procesa señales técnicas del navegador según la <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener noreferrer">política de privacidad de Turnstile</a>. Es el único servicio externo del sitio y solo se carga en la página de opiniones. También limitamos el número de envíos por minuto; ese contador vive en la memoria de Cloudflare unos segundos y no lo guardamos.</p>
+    <h2>El cuestionario</h2>
+    <p>Cuando esté disponible, el cálculo de afinidad se hará en tu navegador. Tus respuestas no saldrán de tu dispositivo.</p>
+    <h2>Código abierto</h2>
+    <p>Todo el código y la investigación están publicados en <a href={REPO_URL} rel="noopener noreferrer">GitHub</a>, para que cualquiera pueda revisar lo que hace el sitio.</p>
+  </div>
+</Base>
