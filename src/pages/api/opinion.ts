@@ -4,13 +4,23 @@
  * No guarda nada: ni base de datos, ni IP, ni registros.
  */
 import type { APIRoute } from 'astro';
-import { env } from 'cloudflare:workers';
+import {
+  TURNSTILE_SECRET_KEY,
+  OPINION_TO,
+  OPINION_FROM,
+  CF_ACCOUNT_ID,
+  CF_EMAIL_API_TOKEN,
+  OPINION_DRY_RUN,
+} from 'astro:env/server';
 import { OPINION_TOPICS } from '../../lib/site';
+import { allowRequest } from '../../lib/rate-limit';
 
 export const prerender = false;
 
 const MAX_BODY_BYTES = 16_384;
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const RATE_LIMIT = { limit: 3, windowMs: 60_000 };
+const FETCH_TIMEOUT_MS = 10_000;
 
 type Result = { ok: boolean; message: string };
 
@@ -56,21 +66,59 @@ function isTestSecret(secret: string): boolean {
   return /^[123]x0+AA$/.test(secret);
 }
 
-async function verifyTurnstile(token: string, request: Request): Promise<boolean> {
+/**
+ * IP del visitante, solo para el límite de envíos (se convierte en hash y no se guarda).
+ * Detrás de Cloudflare se usa CF-Connecting-IP; si no, el último salto de X-Forwarded-For,
+ * que añade el proxy (Traefik) y el cliente no puede falsear.
+ */
+function visitorIp(request: Request, clientAddress: string | undefined): string {
+  const cf = request.headers.get('CF-Connecting-IP');
+  if (cf) return cf.trim();
+  const forwarded = request.headers.get('X-Forwarded-For');
+  if (forwarded) return forwarded.split(',').at(-1)!.trim();
+  return clientAddress ?? 'desconocida';
+}
+
+async function verifyTurnstile(secret: string, token: string, request: Request): Promise<boolean> {
   const body = new FormData();
-  body.append('secret', env.TURNSTILE_SECRET_KEY);
+  body.append('secret', secret);
   body.append('response', token);
   body.append('idempotency_key', crypto.randomUUID());
   // No se envía la IP del visitante (campo opcional "remoteip").
-  const res = await fetch(SITEVERIFY_URL, { method: 'POST', body });
+  const res = await fetch(SITEVERIFY_URL, { method: 'POST', body, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) return false;
   const outcome = (await res.json()) as { success: boolean; action?: string; hostname?: string };
   if (!outcome.success) return false;
-  if (isTestSecret(env.TURNSTILE_SECRET_KEY)) return true;
+  if (isTestSecret(secret)) return true;
   return outcome.action === 'opinion' && outcome.hostname === new URL(request.url).hostname;
 }
 
-export const POST: APIRoute = async ({ request }) => {
+type Mail = { subject: string; text: string };
+
+/** Envía el correo con la API REST de Cloudflare Email Sending. */
+async function sendMail({ subject, text }: Mail): Promise<void> {
+  if (OPINION_DRY_RUN) {
+    console.info(`[opinion:dry-run] Para: ${OPINION_TO}\nAsunto: ${subject}\n\n${text}`);
+    return;
+  }
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/email/sending/send`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${CF_EMAIL_API_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: { address: OPINION_FROM, name: 'Por quién votar 2027' },
+      to: OPINION_TO,
+      subject,
+      text,
+    }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => null)) as { errors?: { code: number; message: string }[] } | null;
+    throw new Error(`Email Sending respondió ${res.status}: ${detail?.errors?.map((e) => `${e.code} ${e.message}`).join('; ') ?? 'sin detalle'}`);
+  }
+}
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   // 1. Solo desde el propio sitio.
   const origin = request.headers.get('Origin');
   if (!origin || origin !== new URL(request.url).origin) {
@@ -84,7 +132,8 @@ export const POST: APIRoute = async ({ request }) => {
   if (length > MAX_BODY_BYTES) {
     return respond(request, 413, { ok: false, message: 'El mensaje es demasiado largo.' });
   }
-  if (!env.TURNSTILE_SECRET_KEY || !env.OPINION_TO || !env.OPINION_FROM) {
+  const mailReady = OPINION_DRY_RUN || (CF_ACCOUNT_ID && CF_EMAIL_API_TOKEN);
+  if (!TURNSTILE_SECRET_KEY || !OPINION_TO || !OPINION_FROM || !mailReady) {
     return respond(request, 503, { ok: false, message: 'El formulario todavía no está configurado. Inténtalo más tarde.' });
   }
 
@@ -112,14 +161,25 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // 5. Límite de envíos (después de validar, antes de lo costoso: captcha y correo). La clave es un hash: ni siquiera el contador ve la IP.
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
-  const { success: allowed } = await env.OPINION_LIMITER.limit({ key: await sha256(`opinion:${ip}`) });
-  if (!allowed) {
+  let ip: string | undefined;
+  try {
+    ip = clientAddress;
+  } catch {
+    ip = undefined;
+  }
+  const key = await sha256(`opinion:${visitorIp(request, ip)}`);
+  if (!allowRequest(key, RATE_LIMIT.limit, RATE_LIMIT.windowMs)) {
     return respond(request, 429, { ok: false, message: 'Enviaste varios mensajes seguidos. Espera un minuto e inténtalo de nuevo.' });
   }
 
   // 6. Captcha.
-  if (!(await verifyTurnstile(token, request))) {
+  let human = false;
+  try {
+    human = await verifyTurnstile(TURNSTILE_SECRET_KEY, token, request);
+  } catch (err) {
+    console.error('Fallo al verificar Turnstile:', err instanceof Error ? err.message : 'error desconocido');
+  }
+  if (!human) {
     return respond(request, 400, { ok: false, message: 'La verificación anti-bots falló. Recarga la página e inténtalo de nuevo.' });
   }
 
@@ -144,12 +204,7 @@ export const POST: APIRoute = async ({ request }) => {
   ].join('\n');
 
   try {
-    await env.EMAIL.send({
-      from: { name: 'Por quién votar 2027', email: env.OPINION_FROM },
-      to: env.OPINION_TO,
-      subject: `[porquienvotar] ${topic.label}`,
-      text,
-    });
+    await sendMail({ subject: `[porquienvotar] ${topic.label}`, text });
   } catch (err) {
     console.error('Fallo al enviar la opinión por correo:', err instanceof Error ? err.message : 'error desconocido');
     return respond(request, 502, { ok: false, message: 'No pudimos enviar tu mensaje. Inténtalo de nuevo en unos minutos.' });

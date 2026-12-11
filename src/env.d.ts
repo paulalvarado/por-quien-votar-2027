@@ -1,14 +1,9 @@
 /// <reference types="astro/client" />
 
-// Secretos del Worker (wrangler secret put … / archivo .env local, nunca en el repositorio).
-declare namespace Cloudflare {
-  interface Env {
-    TURNSTILE_SECRET_KEY: string;
-    OPINION_TO: string;
-    OPINION_FROM: string;
-  }
-}
+// Los secretos del servidor se declaran en astro.config.mjs (env.schema) y se leen de
+// variables de entorno al ejecutar (.env local o variables de Dokploy, nunca en el repositorio).
 
 interface ImportMetaEnv {
+  /** Clave pública del widget de Turnstile; se fija al compilar. */
   readonly PUBLIC_TURNSTILE_SITE_KEY?: string;
 }

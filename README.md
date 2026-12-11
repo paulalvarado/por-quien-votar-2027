@@ -14,18 +14,20 @@ Sitio informativo y sin fines partidarios sobre las candidaturas a **diputacione
 ## Cómo está hecho
 
 - [Astro](https://astro.build) genera todas las páginas como HTML estático a partir de los Markdown de [`docs/`](docs/), que son la única fuente de datos.
-- Se despliega en Cloudflare Workers (recursos estáticos). La única ruta dinámica es `POST /api/opinion/`, con estas protecciones:
+- Un servidor Node ([`server.mjs`](server.mjs)) sirve esas páginas y añade las cabeceras de seguridad. La política de seguridad de contenido (CSP) es estricta: no hay scripts ni estilos en línea.
+- La única ruta dinámica es `POST /api/opinion/`, con estas protecciones:
   - Captcha [Turnstile](https://developers.cloudflare.com/turnstile/) verificado en el servidor (acción y dominio).
   - Comprobación de origen, límite de tamaño y campo trampa (_honeypot_).
-  - Límite de envíos: 3 por minuto.
-  - Validación estricta y correo solo en texto plano.
-- La política de seguridad de contenido (CSP) está en [`public/_headers`](public/_headers). No hay scripts ni estilos en línea.
+  - Límite de envíos de 3 por minuto. Se cuenta en memoria con un hash de la IP.
+  - Validación estricta y correo solo en texto plano, enviado con la API de [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/).
+- Se despliega como contenedor Docker (por ejemplo, en Dokploy) detrás de un proxy HTTPS.
 
 ```
-docs/            Investigación (fichas, listas por departamento, temas, fuentes)
-src/lib/docs.ts  Lee y convierte los Markdown de docs/ en datos y HTML
-src/pages/       Páginas del sitio y la ruta api/opinion.ts
-public/          Archivos estáticos y cabeceras de seguridad
+docs/              Investigación (fichas, listas por departamento, temas, fuentes)
+src/lib/docs.ts    Lee y convierte los Markdown de docs/ en datos y HTML
+src/pages/         Páginas del sitio y la ruta api/opinion.ts
+server.mjs         Servidor de producción y cabeceras de seguridad
+Dockerfile         Etapas dev (desarrollo), build y runtime (producción)
 ```
 
 ## Desarrollo local (Docker)
@@ -33,34 +35,32 @@ public/          Archivos estáticos y cabeceras de seguridad
 Solo hace falta Docker. Ningún runtime se instala en el equipo.
 
 ```sh
-docker compose build
+docker compose build web
 docker compose run --rm web npm install
-docker compose up                         # servidor de desarrollo en http://localhost:4321
-docker compose run --rm web npm run check # verificación de tipos
-docker compose run --rm web npm run build # compilación en dist/
-docker compose run --rm --service-ports web npm run preview  # Worker local en http://localhost:8787
+docker compose up web                      # desarrollo en http://localhost:4321
+docker compose run --rm web npm run check  # verificación de tipos
+docker compose --profile prod up --build prod  # imagen de producción en http://localhost:8080
 ```
 
 ### Variables de entorno
 
-Para probar el formulario en local, crea un archivo `.env` en la raíz. Ese archivo nunca se sube al repositorio.
+Para probar en local, crea un archivo `.env` en la raíz. Ese archivo nunca se sube al repositorio. En producción, las mismas variables se definen en el panel del servidor (Dokploy).
 
 | Variable | Uso |
 | --- | --- |
 | `TURNSTILE_SECRET_KEY` | Clave secreta de Turnstile. En local sirve la [clave de prueba](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) `1x0000000000000000000000000000000AA`. |
-| `OPINION_TO` | Dirección que recibe las opiniones. Tiene que estar verificada en Cloudflare Email Routing. |
+| `OPINION_TO` | Dirección que recibe las opiniones. Tiene que estar verificada en la cuenta de Cloudflare. |
 | `OPINION_FROM` | Remitente, de un dominio habilitado en Cloudflare Email Sending. |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Opcional, solo al compilar: clave pública del widget. Sin ella se usa la clave de prueba. |
+| `CF_ACCOUNT_ID` | Cuenta de Cloudflare que envía el correo. |
+| `CF_EMAIL_API_TOKEN` | Token de API con el permiso «Email Sending: Edit» y nada más. |
+| `OPINION_DRY_RUN` | `true` para no enviar el correo y mostrarlo en la consola. Solo para desarrollo. |
 
-En local, `wrangler dev` simula el envío del correo: lo muestra en la consola y no lo manda.
+Al compilar la imagen (argumentos de build):
 
-En producción, las tres primeras variables se guardan como secretos del Worker:
-
-```sh
-docker compose run --rm web npx wrangler secret put TURNSTILE_SECRET_KEY
-docker compose run --rm web npx wrangler secret put OPINION_TO
-docker compose run --rm web npx wrangler secret put OPINION_FROM
-```
+| Argumento | Uso |
+| --- | --- |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Clave pública del widget. Sin ella se usa la clave de prueba. |
+| `SITE_URL` | URL pública del sitio. Solo se confía en las cabeceras del proxy para ese dominio. |
 
 ## Correcciones y derecho de respuesta
 

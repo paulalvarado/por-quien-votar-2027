@@ -14,11 +14,14 @@ import { REPO_URL } from '../lib/site';
       <li>No tenemos analítica, píxeles de seguimiento ni botones de redes sociales con código de terceros.</li>
       <li>No tenemos cuentas de usuario ni base de datos de visitantes.</li>
       <li>Las letras se sirven desde el propio sitio, no desde Google Fonts, para que tu navegador no contacte a terceros al cargar las páginas.</li>
-      <li>No guardamos registros de visitas en el servidor.</li>
+      <li>La aplicación no escribe registros de visitas.</li>
     </ul>
+    <h2>Dónde está alojado</h2>
+    <p>El sitio corre en un servidor propio y llega a tu navegador a través de la red de <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">Cloudflare</a>, que lo protege contra ataques y procesa datos técnicos de la conexión (como la dirección IP) para entregar las páginas. Nosotros no usamos esos datos para identificarte ni para medir visitas.</p>
     <h2>El formulario de opiniones</h2>
     <p>Cuando envías una opinión, el texto que escribes, el tema y el alias opcional se mandan por correo electrónico al equipo del sitio. No pedimos tu correo, nombre real ni teléfono, y el mensaje no incluye tu dirección IP. No se publica en el sitio.</p>
-    <p>Para frenar a los bots, esa página carga <a href="https://www.cloudflare.com/products/turnstile/" rel="noopener noreferrer">Cloudflare Turnstile</a>, un captcha que procesa señales técnicas del navegador según la <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener noreferrer">política de privacidad de Turnstile</a>. Es el único servicio externo del sitio y solo se carga en la página de opiniones. También limitamos el número de envíos por minuto; ese contador vive en la memoria de Cloudflare unos segundos y no lo guardamos.</p>
+    <p>Para frenar a los bots, esa página carga <a href="https://www.cloudflare.com/products/turnstile/" rel="noopener noreferrer">Cloudflare Turnstile</a>, un captcha que procesa señales técnicas del navegador según la <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener noreferrer">política de privacidad de Turnstile</a>. Es el único código externo del sitio y solo se carga en la página de opiniones. No le enviamos tu dirección IP al verificar el captcha.</p>
+    <p>También limitamos el número de envíos por minuto. Para eso, el servidor guarda en memoria una huella (hash) de tu dirección IP, no la dirección tal cual, durante un minuto; después se borra y nunca se escribe en disco.</p>
     <h2>El cuestionario</h2>
     <p>Cuando esté disponible, el cálculo de afinidad se hará en tu navegador. Tus respuestas no saldrán de tu dispositivo.</p>
     <h2>Código abierto</h2>
