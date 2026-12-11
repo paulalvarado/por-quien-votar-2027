@@ -1,7 +1,7 @@
 ---
 import type { Candidate } from '../lib/docs';
 import { initials } from '../lib/site';
-import photos from '../data/fotos.json';
+import { getPhoto } from '../lib/fotos';
 
 interface Props {
   c: Candidate;
@@ -9,7 +9,7 @@ interface Props {
 }
 const { c, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
-const photo = c.fichaSlug ? (photos as Record<string, { src: string; credito: string }>)[c.fichaSlug] : undefined;
+const photo = getPhoto(c.fichaSlug);
 const confLabel: Record<string, string> = {
   A: 'Confianza A: dato oficial del TSE',
   B: 'Confianza B: dos fuentes o el partido',
@@ -19,7 +19,7 @@ const confLabel: Record<string, string> = {
 ---
 <article class:list={['card', { 'is-placeholder': c.placeholder }]}>
   {photo ? (
-    <img src={photo.src} alt={`Foto de ${c.name}`} width="400" height="400" loading="lazy" decoding="async" />
+    <img src={photo.src} alt={`Retrato de ${c.name}`} width="340" height="425" loading="lazy" decoding="async" />
   ) : (
     <div class="avatar" aria-hidden="true">{c.placeholder ? '?' : initials(c.name)}</div>
   )}
@@ -82,9 +82,11 @@ const confLabel: Record<string, string> = {
   img {
     display: block;
     inline-size: 100%;
-    aspect-ratio: 1;
+    /* Retratos 4:5 mostrados en 4:3: se ve de la cabeza al pecho. */
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    object-position: top;
+    object-position: 50% 12%;
+    background: var(--gray);
     border-block-end: var(--border);
   }
   .avatar {

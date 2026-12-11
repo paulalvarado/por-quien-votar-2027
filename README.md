@@ -70,4 +70,4 @@ Si una ficha tiene un error, o si eres candidato o candidata y quieres responder
 
 - **Código:** [MIT](LICENSE).
 - **Investigación en `docs/`:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Puedes reutilizarla citando el proyecto.
-- Las fotos de candidaturas, cuando se publiquen, conservan la licencia o el crédito que se indica junto a cada una.
+- Las fotos de candidaturas (`public/fotos/`) no están cubiertas por esas licencias. Son retratos oficiales de sus fuentes institucionales, usados con fines informativos, con el crédito y el enlace que se indica junto a cada una. Criterios en [docs/01-metodologia.md](docs/01-metodologia.md#fotos).

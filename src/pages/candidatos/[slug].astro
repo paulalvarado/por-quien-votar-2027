@@ -2,13 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import { getFichas } from '../../lib/docs';
 import { initials } from '../../lib/site';
-import photos from '../../data/fotos.json';
+import { getPhoto } from '../../lib/fotos';
 
 export function getStaticPaths() {
   return getFichas().map((f) => ({ params: { slug: f.slug }, props: { f } }));
 }
 const { f } = Astro.props;
-const photo = (photos as Record<string, { src: string; credito: string }>)[f.slug];
+const photo = getPhoto(f.slug);
 const skip = new Set(['Partido', 'Cargo al que aspira']);
 const rows = Object.entries(f.fieldsHtml).filter(([k]) => !skip.has(k));
 ---
@@ -18,11 +18,17 @@ const rows = Object.entries(f.fieldsHtml).filter(([k]) => !skip.has(k));
       <div class="wrap head-grid">
         <figure>
           {photo ? (
-            <img src={photo.src} alt={`Foto de ${f.name}`} width="400" height="500" fetchpriority="high" />
+            <img src={photo.src} alt={`Retrato oficial de ${f.name}`} width="340" height="425" fetchpriority="high" />
           ) : (
             <div class="avatar" aria-hidden="true">{initials(f.name)}</div>
           )}
-          <figcaption>{photo ? `Foto: ${photo.credito}` : 'Foto pendiente: solo se publican fotos oficiales con permiso o licencia.'}</figcaption>
+          <figcaption>
+            {photo ? (
+              <>Foto: <a href={photo.fuente} rel="noopener noreferrer">{photo.credito}</a> (retrato oficial, recortado)</>
+            ) : (
+              'Foto pendiente: solo publicamos retratos oficiales y presentables.'
+            )}
+          </figcaption>
         </figure>
         <div>
           <p class="eyebrow">Ficha de candidatura</p>

@@ -45,6 +45,14 @@ Ver [fichas/00-plantilla.md](fichas/00-plantilla.md):
 8. Controversias documentadas (con estado procesal)
 9. Fuentes
 
+### Fotos
+
+- Solo se publican **retratos oficiales y presentables**: posados, de frente, con buena luz y de una fuente institucional identificable. No se usan fotos de eventos, capturas de video, imágenes de prensa ni fotos que favorezcan o perjudiquen a alguien.
+- Para que nadie salga en desventaja, todas tienen el mismo tratamiento: recorte 4:5 a medio cuerpo, centrado en el rostro, sin retoques ni filtros y sin metadatos.
+- Cada foto lleva el crédito y el enlace a su fuente. Si no hay un retrato que cumpla estas condiciones, se muestran las iniciales.
+- Fuente actual: retratos oficiales de la legislatura 2024-2027 publicados por la [Asamblea Legislativa](https://www.asamblea.gob.sv/asamblea/diputados) (8 fichas). Quedan pendientes Karina Sosa (PARLACEN), Mario Durán, Milagro Navas, Alejandro Nóchez y Simón Paz. Las fotos que se encontraron de ellos en Wikimedia Commons son de eventos (en podio o gesticulando) y no cumplen el criterio.
+- Si una candidatura pide retirar o cambiar su foto, se atiende por el formulario de opiniones.
+
 ## 5. Datos personales y privacidad
 
 - Solo se usa información **pública y relevante para el cargo**: trayectoria, declaraciones, votos, procesos judiciales y patrimonio declarado.

@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { getFichas } from '../../lib/docs';
-import { BALLOT_DIPUTADOS, partyOrder } from '../../lib/site';
+import { BALLOT_DIPUTADOS, initials, partyOrder } from '../../lib/site';
+import { getPhoto } from '../../lib/fotos';
 
 const fichas = getFichas().sort(
   (a, b) => partyOrder(a.party, BALLOT_DIPUTADOS) - partyOrder(b.party, BALLOT_DIPUTADOS) || a.name.localeCompare(b.name, 'es'),
@@ -14,16 +15,24 @@ const fichas = getFichas().sort(
   </PageHead>
   <div class="wrap">
     <ul class="list">
-      {fichas.map((f) => (
+      {fichas.map((f) => {
+        const photo = getPhoto(f.slug);
+        return (
         <li>
           <a href={`/candidatos/${f.slug}/`}>
+            {photo ? (
+              <img src={photo.src} alt="" width="340" height="425" loading="lazy" decoding="async" />
+            ) : (
+              <span class="avatar" aria-hidden="true">{initials(f.name)}</span>
+            )}
             <span class="chip">{f.party}</span>
             <span class="name">{f.name}</span>
             <span>{f.aspira}</span>
             {f.confidence && <span class="conf">Confianza {f.confidence}</span>}
           </a>
         </li>
-      ))}
+        );
+      })}
     </ul>
   </div>
 </Base>
@@ -52,11 +61,36 @@ const fichas = getFichas().sort(
     color: var(--ink);
     background: var(--yellow);
   }
+  /* Retrato 4:5 mostrado en 4:3, o iniciales en el mismo espacio. */
+  img,
+  .avatar {
+    display: block;
+    inline-size: calc(100% + 2.2rem);
+    max-inline-size: none;
+    margin: -1.1rem -1.1rem 0.25rem;
+    aspect-ratio: 4 / 3;
+    border-block-end: var(--border);
+  }
+  img {
+    object-fit: cover;
+    object-position: 50% 12%;
+    background: var(--gray);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    background: var(--gray);
+    font-weight: 900;
+    font-size: 3.5rem;
+    letter-spacing: -0.02em;
+  }
   .name {
     font-weight: 900;
     font-size: 1.4rem;
     text-transform: uppercase;
     line-height: 1.05;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .conf {
     font-size: 0.8125rem;

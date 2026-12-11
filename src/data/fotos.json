@@ -1,1 +1,10 @@
-{}
+{
+  "claudia-ortiz": { "src": "/fotos/claudia-ortiz.webp", "miniatura": "/fotos/claudia-ortiz-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/claudiamercedesortizmenjivar.jpg" },
+  "ernesto-castro": { "src": "/fotos/ernesto-castro.webp", "miniatura": "/fotos/ernesto-castro-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/ernestoalfredocastroaldana.jpg" },
+  "reinaldo-carballo": { "src": "/fotos/reinaldo-carballo.webp", "miniatura": "/fotos/reinaldo-carballo-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/reinaldoalcidescarballocarballo.jpg" },
+  "cesia-rivas": { "src": "/fotos/cesia-rivas.webp", "miniatura": "/fotos/cesia-rivas-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados_suplentes/images/diputados-suplentes/cesia.rivas.jpg" },
+  "francisco-lira": { "src": "/fotos/francisco-lira.webp", "miniatura": "/fotos/francisco-lira-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/josefranciscoliraalvarado.jpg" },
+  "marcela-villatoro": { "src": "/fotos/marcela-villatoro.webp", "miniatura": "/fotos/marcela-villatoro-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/marcelaguadalupevillatorodemoises.jpg" },
+  "reynaldo-lopez-cardoza": { "src": "/fotos/reynaldo-lopez-cardoza.webp", "miniatura": "/fotos/reynaldo-lopez-cardoza-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/reynaldoantoniolopezcardoza.jpg" },
+  "suecy-callejas": { "src": "/fotos/suecy-callejas.webp", "miniatura": "/fotos/suecy-callejas-mini.webp", "credito": "Asamblea Legislativa de El Salvador", "fuente": "https://www.asamblea.gob.sv/modules/diputados/images/diputados-propietarios/suecybeverleycallejasestrada.jpg" }
+}
