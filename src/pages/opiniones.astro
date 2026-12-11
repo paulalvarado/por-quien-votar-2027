@@ -145,6 +145,13 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
   }
   .captcha {
     min-block-size: 4.25rem;
+    container-type: inline-size;
+  }
+  /* El widget de Turnstile mide al menos 300px; en pantallas muy angostas se reduce para no desbordar. */
+  @container (width < 300px) {
+    .cf-turnstile {
+      zoom: 0.8;
+    }
   }
   .btn {
     align-self: flex-start;

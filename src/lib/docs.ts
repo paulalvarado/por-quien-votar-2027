@@ -123,7 +123,14 @@ function makeMarked(fromPath: string, headingOffset = 0) {
             const cells = r.map((c, i) => {
               const html = this.parser.parseInline(c.tokens);
               // La primera columna nombra la fila (tema, código, periodo…): encabezado de fila.
-              if (i === 0) return `<th scope="row">${html}</th>`;
+              if (i === 0) {
+                // Si la fila se nombra con un número o código corto ("1", "T01", "2017"), en la vista
+                // de tarjeta se antepone el nombre de la columna: "Prioridad 1", "N.º 1".
+                const text = html.replace(/<[^>]*>/g, '').trim();
+                const col = labels[0] === '#' ? 'N.º' : labels[0];
+                const prefix = col && text.length <= 8 ? ` data-label="${col} "` : '';
+                return `<th scope="row"${prefix}>${html}</th>`;
+              }
               const label = labels[i] ?? '';
               // "Partido: valor"; si la etiqueta ya termina en "?" o ":", solo se agrega un espacio.
               const shown = label ? (/[?:]$/.test(label) ? `${label} ` : `${label}: `) : '';
