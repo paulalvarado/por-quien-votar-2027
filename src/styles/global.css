@@ -236,22 +236,34 @@ a.src {
   border: 1px solid currentColor;
   padding: 0 0.2rem;
   margin-inline-start: 0.1rem;
+  /* Un código de fuente (F39) nunca se parte en dos líneas. */
+  white-space: nowrap;
+  display: inline-block;
+  line-height: 1.2;
 }
 a.src:hover {
   background: var(--yellow);
 }
 
+/* ---------- Tablas ----------
+   Anchas: desplazamiento horizontal con la primera columna fija.
+   Angostas (según el ancho de su contenedor): cada fila se vuelve una tarjeta
+   y cada celda muestra el nombre de su columna (data-label). */
 .table-wrap {
   overflow-x: auto;
   border: var(--border);
   margin-block: 1rem 1.5rem;
   max-inline-size: 100%;
+  container-type: inline-size;
 }
-.prose .table-wrap {
-  max-inline-size: min(100%, 75rem);
+/* Las tablas de muchas columnas usan todo el ancho de la página, no solo el de la columna de texto. */
+.prose .table-wrap:has(> table.wide) {
+  inline-size: min(calc(var(--wrap) - 3rem), calc(100vw - 2 * clamp(1rem, 3vw, 1.5rem)));
+  max-inline-size: none;
 }
 table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   inline-size: 100%;
   font-size: 0.9375rem;
 }
@@ -262,7 +274,7 @@ td {
   padding: 0.6rem 0.75rem;
   border-block-end: 2px solid var(--ink);
 }
-th {
+thead th {
   background: var(--ink);
   color: var(--paper);
   font-weight: 900;
@@ -270,11 +282,108 @@ th {
   font-size: 0.8125rem;
   white-space: nowrap;
 }
-tbody tr:last-child td {
+tbody th {
+  font-weight: 700;
+  background: var(--paper);
+  position: sticky;
+  inset-inline-start: 0;
+  border-inline-end: 2px solid var(--ink);
+}
+table.wide tbody th {
+  min-inline-size: 11rem;
+}
+table.wide td {
+  min-inline-size: 6.25rem;
+}
+tbody tr:last-child > * {
   border-block-end: 0;
 }
-tbody tr:nth-child(even) {
+tbody tr:nth-child(even),
+tbody tr:nth-child(even) > * {
   background: var(--gray);
+}
+
+@container (width < 40rem) {
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap th,
+  .table-wrap td {
+    display: block;
+  }
+  .table-wrap thead {
+    display: none;
+  }
+  .table-wrap tr {
+    border-block-end: var(--border);
+    padding-block-end: 0.4rem;
+  }
+  .table-wrap tbody tr:last-child {
+    border-block-end: 0;
+  }
+  .table-wrap tbody th {
+    position: static;
+    min-inline-size: 0;
+    border-inline-end: 0;
+    border-block-end: 2px solid var(--ink);
+    margin-block-end: 0.3rem;
+  }
+  .table-wrap td {
+    min-inline-size: 0;
+    border-block-end: 0;
+    padding-block: 0.3rem;
+  }
+  .table-wrap td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+}
+/* Las tablas anchas pasan a tarjetas antes: 10 columnas no caben en una tablet. */
+@container (width < 60rem) {
+  .table-wrap table.wide,
+  .table-wrap table.wide tbody,
+  .table-wrap table.wide tr,
+  .table-wrap table.wide th,
+  .table-wrap table.wide td {
+    display: block;
+  }
+  .table-wrap table.wide thead {
+    display: none;
+  }
+  .table-wrap table.wide tr {
+    border-block-end: var(--border);
+    padding-block-end: 0.4rem;
+    /* Las celdas de los partidos se reparten en 1 a 3 columnas según el ancho. */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    column-gap: 0.5rem;
+  }
+  .table-wrap table.wide tbody tr:last-child {
+    border-block-end: 0;
+  }
+  .table-wrap table.wide tbody th {
+    position: static;
+    min-inline-size: 0;
+    border-inline-end: 0;
+    border-block-end: 2px solid var(--ink);
+    margin-block-end: 0.3rem;
+    grid-column: 1 / -1;
+  }
+  .table-wrap table.wide td {
+    min-inline-size: 0;
+    border-block-end: 0;
+    padding-block: 0.3rem;
+  }
+  .table-wrap table.wide td::before {
+    content: attr(data-label);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

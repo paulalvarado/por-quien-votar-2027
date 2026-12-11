@@ -112,11 +112,28 @@ function makeMarked(fromPath: string, headingOffset = 0) {
         return `<a ${attrs}>${text}</a>`;
       },
       table(token) {
-        const head = token.header.map((c) => `<th scope="col">${this.parser.parseInline(c.tokens)}</th>`).join('');
+        const headHtml = token.header.map((c) => this.parser.parseInline(c.tokens));
+        // Etiqueta en texto plano de cada columna: se muestra junto a cada celda en pantallas angostas.
+        const labels = headHtml.map((h) =>
+          h.replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot|#39);/g, ' ').replace(/"/g, '').trim(),
+        );
+        const head = headHtml.map((h) => `<th scope="col">${h}</th>`).join('');
         const body = token.rows
-          .map((r) => `<tr>${r.map((c) => `<td>${this.parser.parseInline(c.tokens)}</td>`).join('')}</tr>`)
+          .map((r) => {
+            const cells = r.map((c, i) => {
+              const html = this.parser.parseInline(c.tokens);
+              // La primera columna nombra la fila (tema, código, periodo…): encabezado de fila.
+              if (i === 0) return `<th scope="row">${html}</th>`;
+              const label = labels[i] ?? '';
+              // "Partido: valor"; si la etiqueta ya termina en "?" o ":", solo se agrega un espacio.
+              const shown = label ? (/[?:]$/.test(label) ? `${label} ` : `${label}: `) : '';
+              return `<td data-label="${shown}">${html}</td>`;
+            });
+            return `<tr>${cells.join('')}</tr>`;
+          })
           .join('\n');
-        return `<div class="table-wrap" tabindex="0" role="region" aria-label="Tabla con desplazamiento horizontal"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;
+        const wide = token.header.length >= 6 ? ' class="wide"' : '';
+        return `<div class="table-wrap" tabindex="0" role="region" aria-label="Tabla: ${labels.filter(Boolean).slice(0, 3).join(', ')}"><table${wide}><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;
       },
     },
   });
